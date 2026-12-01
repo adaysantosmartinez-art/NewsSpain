@@ -612,13 +612,17 @@ def main():
         sys.stdout.reconfigure(errors="replace")
     except Exception:  # noqa: BLE001
         pass
+
     pagina, total = generar()
     if total == 0:
         avisar("No se ha podido descargar ninguna noticia. Revisa tu conexión a Internet.")
         return
+
     ARCHIVO_SALIDA.write_text(pagina, encoding="utf-8")
     print(f"\nListo: {total} noticias. Abriendo el periódico en tu navegador...")
-    abrir_navegador(ARCHIVO_SALIDA.as_uri())
+
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        abrir_navegador(ARCHIVO_SALIDA.as_uri())
 
 
 if __name__ == "__main__":
