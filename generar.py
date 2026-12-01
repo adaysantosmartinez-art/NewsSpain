@@ -34,7 +34,7 @@ from pathlib import Path
 # ======================================================================
 #  AJUSTES (puedes cambiarlos)
 # ======================================================================
-NOMBRE_PERIODICO = "El Corresponsal"
+NOMBRE_PERIODICO = "NewSpain"
 LEMA = "Las noticias del día, según los mejores medios del mundo"
 ARCHIVO_SALIDA = Path(__file__).resolve().parent / "periodico.html"
 NOTICIAS_POR_SECCION = 10          # 1 destacada + 9 en rejilla
