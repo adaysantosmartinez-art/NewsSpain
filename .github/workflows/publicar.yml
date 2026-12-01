@@ -35,8 +35,8 @@ jobs:
           mkdir -p site/icons
           python generar.py
           cp periodico.html site/index.html
-          cp manifest.webmanifest service-worker.js site/
-          cp icons/icon-192.png icons/icon-512.png site/icons/
+          cp NewsSpain_App_Instalable/manifest.webmanifest NewsSpain_App_Instalable/service-worker.js site/
+          cp NewsSpain_App_Instalable/icons/icon-192.png NewsSpain_App_Instalable/icons/icon-512.png site/icons/
 
       - name: Preparar GitHub Pages
         uses: actions/configure-pages@v5
