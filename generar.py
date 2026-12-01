@@ -541,28 +541,72 @@ def generar(descargador=descargar):
     config = {id_: (titulo, feeds) for id_, titulo, feeds in SECCIONES}
     usados = set()
     datos = {}
+
     for id_ in ORDEN_REPARTO:
-        datos[id_] = armar_seccion(config[id_][1], cache, usados, NOTICIAS_POR_SECCION + 1)
+        datos[id_] = armar_seccion(
+            config[id_][1],
+            cache,
+            usados,
+            NOTICIAS_POR_SECCION + 1
+        )
 
     # Portada: la destacada de cada sección; la mejor con foto es la principal.
-    candidatas = [(id_, elegir_destacada(datos[id_])) for id_ in ORDEN_PORTADA if datos[id_]]
+    candidatas = [
+        (id_, elegir_destacada(datos[id_]))
+        for id_ in ORDEN_PORTADA
+        if datos[id_]
+    ]
+
     principal = None
     secundarias = []
+
     if candidatas:
-        elegida = next((c for c in candidatas if c[1]["imagen"]), candidatas[0])
+        elegida = next(
+            (c for c in candidatas if c[1]["imagen"]),
+            candidatas[0]
+        )
+
         principal = elegida[1]
-        secundarias = [c[1] for c in candidatas if c is not elegida][:4]
+        secundarias = [
+            c[1] for c in candidatas if c is not elegida
+        ][:4]
+
         retiradas = [principal] + secundarias
+
         for id_ in datos:
-            datos[id_] = [i for i in datos[id_] if all(i is not r for r in retiradas)]
+            datos[id_] = [
+                i for i in datos[id_]
+                if all(i is not r for r in retiradas)
+            ]
 
-    secciones = [(id_, titulo, datos[id_][:NOTICIAS_POR_SECCION]) for id_, titulo, _ in SECCIONES]
-    total = sum(len(items) for _, _, items in secciones) + (1 + len(secundarias) if principal else 0)
+    secciones = [
+        (id_, titulo, datos[id_][:NOTICIAS_POR_SECCION])
+        for id_, titulo, _ in SECCIONES
+    ]
 
-    mostradas = ([principal] if principal else []) + secundarias + [
-        i for _, _, items in secciones for i in items]
+    total = (
+        sum(len(items) for _, _, items in secciones)
+        + (1 + len(secundarias) if principal else 0)
+    )
+
+    mostradas = (
+        ([principal] if principal else [])
+        + secundarias
+        + [
+            i
+            for _, _, items in secciones
+            for i in items
+        ]
+    )
+
     fuentes = {i["fuente"] for i in mostradas}
-    return construir_html(secciones, (principal, secundarias), fuentes, datetime.now()), total
+
+    return construir_html(
+        secciones,
+        (principal, secundarias),
+        fuentes,
+        datetime.now()
+    ), total
 
 
 def avisar(mensaje):
@@ -571,9 +615,15 @@ def avisar(mensaje):
         print("\n" + mensaje)
         input("Pulsa Enter para salir...")
         return
+
     try:
         import ctypes
-        ctypes.windll.user32.MessageBoxW(0, mensaje, NOMBRE_PERIODICO, 0x10)
+        ctypes.windll.user32.MessageBoxW(
+            0,
+            mensaje,
+            NOMBRE_PERIODICO,
+            0x10
+        )
     except Exception:  # noqa: BLE001
         pass
 
@@ -581,29 +631,49 @@ def avisar(mensaje):
 def buscar_chrome():
     """Devuelve la ruta de Google Chrome si está instalado, o None."""
     candidatas = []
+
     for variable in ("ProgramFiles", "ProgramFiles(x86)", "LocalAppData"):
         base = os.environ.get(variable)
+
         if base:
-            candidatas.append(os.path.join(base, "Google", "Chrome", "Application", "chrome.exe"))
+            candidatas.append(
+                os.path.join(
+                    base,
+                    "Google",
+                    "Chrome",
+                    "Application",
+                    "chrome.exe"
+                )
+            )
+
     for ruta in candidatas:
         if os.path.isfile(ruta):
             return ruta
-    for nombre in ("google-chrome", "google-chrome-stable", "chrome"):
+
+    for nombre in (
+        "google-chrome",
+        "google-chrome-stable",
+        "chrome"
+    ):
         ruta = shutil.which(nombre)
+
         if ruta:
             return ruta
+
     return None
 
 
 def abrir_navegador(direccion):
     """Abre el periódico en Google Chrome; si no está, en el navegador por defecto."""
     chrome = buscar_chrome()
+
     if chrome:
         try:
             subprocess.Popen([chrome, direccion])
             return
         except OSError:
             pass
+
     webbrowser.open(direccion)
 
 
@@ -614,13 +684,22 @@ def main():
         pass
 
     pagina, total = generar()
+
     if total == 0:
-        avisar("No se ha podido descargar ninguna noticia. Revisa tu conexión a Internet.")
+        avisar(
+            "No se ha podido descargar ninguna noticia. "
+            "Revisa tu conexión a Internet."
+        )
         return
 
     ARCHIVO_SALIDA.write_text(pagina, encoding="utf-8")
-    print(f"\nListo: {total} noticias. Abriendo el periódico en tu navegador...")
 
+    print(
+        f"\nListo: {total} noticias. "
+        "Abriendo el periódico en tu navegador..."
+    )
+
+    # En GitHub Actions no se intenta abrir un navegador.
     if os.environ.get("GITHUB_ACTIONS") != "true":
         abrir_navegador(ARCHIVO_SALIDA.as_uri())
 
@@ -629,4 +708,7 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as error:  # noqa: BLE001
-        avisar(f"Ha ocurrido un error: {type(error).__name__}: {error}")
+        avisar(
+            f"Ha ocurrido un error: "
+            f"{type(error).__name__}: {error}"
+        )
